@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CartButton from "@/components/cart/CartButton";
 import { SITE, whatsAppLink, WA_GENERAL, isExternal } from "@/lib/site";
 
 export default function SiteNav() {
@@ -27,22 +28,25 @@ export default function SiteNav() {
           >
             Bajo pedido
           </a>
-          <a href="#como-funciona" className="hover:text-dorado transition-colors">
+          <a href="/#como-funciona" className="hover:text-dorado transition-colors">
             Cómo funciona
           </a>
-          <a href="#preguntas" className="hover:text-dorado transition-colors">
+          <a href="/#preguntas" className="hover:text-dorado transition-colors">
             Preguntas
           </a>
         </div>
 
-        <a
-          href={whatsAppLink(WA_GENERAL)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1fb959] px-4 py-2 text-xs font-bold uppercase tracking-wide transition-colors"
-        >
-          WhatsApp
-        </a>
+        <div className="flex items-center gap-2">
+          <a
+            href={whatsAppLink(WA_GENERAL)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1fb959] px-4 py-2 text-xs font-bold uppercase tracking-wide transition-colors"
+          >
+            WhatsApp
+          </a>
+          <CartButton />
+        </div>
       </div>
       {/* Links en móvil */}
       <div className="md:hidden flex justify-center gap-6 pb-2.5 text-[11px] uppercase tracking-[0.14em] text-white/80">
@@ -50,7 +54,7 @@ export default function SiteNav() {
         <a href={bajoPedido} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
           Bajo pedido
         </a>
-        <a href="#preguntas">Preguntas</a>
+        <a href="/#preguntas">Preguntas</a>
       </div>
     </nav>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Anton, Open_Sans } from "next/font/google";
 import "./globals.css";
+import Providers from "./providers";
 
 const anton = Anton({
   weight: "400",
@@ -29,7 +30,7 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={`${anton.variable} ${openSans.variable} font-body`}>
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

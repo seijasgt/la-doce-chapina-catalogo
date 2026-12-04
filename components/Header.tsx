@@ -17,7 +17,7 @@ export default function Header(_props: HeaderProps) {
         </h1>
 
         <p className="mt-2 text-sm sm:text-base text-white/80 max-w-xl">
-          Stock en vivo: elige tu talla y realiza tu pedido directamente por WhatsApp.
+          Stock en vivo: elige tu talla, agrégala al carrito y confirma tu pedido por WhatsApp.
         </p>
 
       </div>

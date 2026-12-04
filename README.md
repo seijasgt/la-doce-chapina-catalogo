@@ -23,6 +23,15 @@ Antes de correr el proyecto, ejecuta **una sola vez** el archivo
 
 No borra ni modifica nada de tu app de inventario actual.
 
+### Pedidos de la página (carrito y checkout)
+
+Ejecuta también **una sola vez** `supabase/migration_pedidos.sql`. Crea la tabla
+`web_orders`, donde se guarda cada pedido que un cliente envía por WhatsApp
+(nombre, teléfono, correo, dirección, forma de pago y camisas). El público solo
+puede agregar filas; no puede leerlas.
+
+La tabla de tallas se edita en `lib/sizeChart.ts`.
+
 ## 3. Configurar variables de entorno
 
 Copia `.env.local.example` a `.env.local` y completa:

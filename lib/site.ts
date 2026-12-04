@@ -30,14 +30,14 @@ export const HOW_IT_WORKS = [
   {
     n: "3",
     title: "Recíbela en casa",
-    text: "Enviamos a toda Guatemala con Forza Delivery y Cargo Expreso, y te damos seguimiento en todo momento.",
+    text: "Te llega en 1 a 2 días a cualquier parte de Guatemala con Forza Delivery o Cargo Expreso, y te damos seguimiento por WhatsApp hasta que la recibas.",
   },
 ];
 
 export const FAQ = [
   {
     q: "¿Hacen envíos a todo el país?",
-    a: "Sí. Enviamos a todos los departamentos de Guatemala con Forza Delivery y Cargo Expreso, y te damos seguimiento hasta que tu camisa llegue.",
+    a: "Sí. Enviamos a todos los departamentos de Guatemala con Forza Delivery y Cargo Expreso. Tu pedido llega en 1 a 2 días y te damos seguimiento por WhatsApp hasta que tu camisa llegue.",
   },
   {
     q: "¿Cómo puedo pagar?",
