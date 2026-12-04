@@ -1,14 +1,14 @@
 import Link from "next/link";
 import type { Product } from "@/lib/types";
-import { computeStatus, fmtQ } from "@/lib/utils";
+import { computeStatus, fmtQ, productHref } from "@/lib/utils";
 import StatusBadge from "@/components/StatusBadge";
 
-/** Tarjeta compacta para las filas de la portada. Lleva al catálogo con la búsqueda ya puesta. */
+/** Tarjeta compacta para las filas de la portada. Lleva a la página de la camisa. */
 export default function MiniProductCard({ product }: { product: Product }) {
   const status = computeStatus(product);
   return (
     <Link
-      href={`/catalogo?q=${encodeURIComponent(product.name)}`}
+      href={productHref(product)}
       className="group snap-start shrink-0 w-[44vw] sm:w-56 bg-white rounded-xl border border-azul-oscuro/10 overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all"
     >
       <div className="relative aspect-square bg-crema overflow-hidden">

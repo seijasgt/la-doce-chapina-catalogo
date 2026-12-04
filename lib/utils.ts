@@ -1,6 +1,7 @@
 import type { Product, ProductVariant, ComputedStatus } from "./types";
 
-const LOW_STOCK_THRESHOLD = 3;
+export const LOW_STOCK = 3;
+const LOW_STOCK_THRESHOLD = LOW_STOCK;
 
 /** Suma de disponible + en camino para una variante (lo que realmente se puede ofrecer) */
 export function variantOfferable(v: ProductVariant): number {
@@ -98,4 +99,21 @@ export function onlyInStock<T extends { product_sizes: ProductVariant[] }>(produ
         .map((v) => ({ ...v, stock_incoming: 0 })),
     }))
     .filter((p) => p.product_sizes.length > 0);
+}
+
+/** Link de la página de una camisa, ej. /producto/123-barcelona-2005-local */
+export function productHref(p: { id: number; name: string }): string {
+  const slug = String(p.name ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return `/producto/${p.id}${slug ? `-${slug}` : ""}`;
+}
+
+/** Tallas que se pueden vender ya (solo stock físico), ordenadas */
+export function sellableSizes(p: { product_sizes: ProductVariant[] }): ProductVariant[] {
+  return sortSizes((p.product_sizes ?? []).filter((v) => v.stock_available > 0));
 }
