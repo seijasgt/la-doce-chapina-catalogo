@@ -124,5 +124,25 @@ export function buildOrderMessage(items: CartItem[], c: CustomerInfo, ref: strin
   return lines.join("\n");
 }
 
+/** Fila para la tabla web_orders de Supabase (ver supabase/migration_pedidos.sql) */
+export function orderRow(items: CartItem[], c: CustomerInfo, ref: string) {
+  const { units, subtotal } = cartTotals(items);
+  return {
+    order_ref: ref,
+    customer_name: c.name.trim(),
+    phone: phoneDigits(c.phone),
+    email: c.email.trim().toLowerCase(),
+    department: c.department,
+    municipality: c.municipality.trim(),
+    address: c.address.trim(),
+    address_reference: c.reference.trim() || null,
+    payment_method: c.payment,
+    notes: c.notes.trim() || null,
+    items: items.map((i) => ({ product_id: i.productId, name: i.name, sku: i.sku, size: i.size, qty: i.qty, price: i.price })),
+    units,
+    subtotal,
+  };
+}
+
 export const orderWhatsAppLink = (items: CartItem[], c: CustomerInfo, ref: string) =>
   whatsAppLink(buildOrderMessage(items, c, ref));

@@ -12,6 +12,7 @@ import {
   cartTotals,
   orderRef,
   orderWhatsAppLink,
+  orderRow,
   validateCustomer,
   type CustomerErrors,
   type CustomerInfo,
@@ -99,6 +100,11 @@ export default function CheckoutPage() {
     try {
       localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ ...c, notes: "" }));
     } catch {}
+    // Se guarda el pedido (con el correo) en Supabase. Si falla, el pedido igual sale por WhatsApp.
+    supabase
+      .from("web_orders")
+      .insert(orderRow(items, c, ref))
+      .then(() => {}, () => {});
     supabase
       .from("catalog_leads")
       .insert(items.map((i) => ({ product_id: i.productId, size: i.size, type: "pedido" })))
