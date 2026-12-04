@@ -19,6 +19,7 @@ import {
 import SiteNav from "@/components/landing/SiteNav";
 import Footer from "@/components/Footer";
 import QtyStepper from "@/components/cart/QtyStepper";
+import DeliveryNote from "@/components/cart/DeliveryNote";
 
 const CUSTOMER_KEY = "l12-cliente";
 
@@ -120,6 +121,7 @@ export default function CheckoutPage() {
             Abrimos WhatsApp con tu pedido <strong>{done.ref}</strong>. Solo presiona <strong>enviar</strong> en el chat y
             te confirmamos disponibilidad, envío y pago.
           </p>
+          <DeliveryNote className="mt-5 text-left" />
           <a
             href={done.link}
             target="_blank"
@@ -190,7 +192,7 @@ export default function CheckoutPage() {
           <p className="text-[11px] uppercase tracking-[0.22em] text-dorado font-bold">Último paso</p>
           <h1 className="mt-1 font-display text-3xl sm:text-4xl tracking-wide uppercase">Finalizar pedido</h1>
           <p className="mt-2 text-sm text-white/80 max-w-xl">
-            Llena tus datos y te mandamos a WhatsApp con el pedido listo. Ahí te confirmamos el envío y el pago.
+            Llena tus datos y te mandamos a WhatsApp con el pedido listo. Recíbela en 1 a 2 días, con seguimiento por WhatsApp.
           </p>
         </div>
       </header>
@@ -211,6 +213,11 @@ export default function CheckoutPage() {
                 <span className="text-xs font-bold text-azul-oscuro">Teléfono / WhatsApp</span>
                 <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={c.phone} onChange={(e) => set("phone", e.target.value)} className={`${field} ${border("phone")} mt-1`} placeholder="Ej. 5555 1234" />
                 <Err k="phone" />
+              </label>
+              <label className="block sm:col-span-2">
+                <span className="text-xs font-bold text-azul-oscuro">Correo electrónico</span>
+                <input name="email" type="email" inputMode="email" autoComplete="email" value={c.email} onChange={(e) => set("email", e.target.value)} className={`${field} ${border("email")} mt-1`} placeholder="Ej. juan@gmail.com" />
+                <Err k="email" />
               </label>
             </div>
           </fieldset>
@@ -245,7 +252,8 @@ export default function CheckoutPage() {
                 <input name="reference" value={c.reference} onChange={(e) => set("reference", e.target.value)} className={`${field} border-azul-oscuro/15 mt-1`} placeholder="Ej. Casa blanca con portón negro, frente a la tienda" />
               </label>
             </div>
-            <p className="mt-3 text-xs text-azul-oscuro/50">Enviamos con Forza Delivery o Cargo Expreso. El costo de envío te lo confirmamos por WhatsApp.</p>
+            <DeliveryNote className="mt-4" />
+            <p className="mt-2 text-xs text-azul-oscuro/50">Enviamos con Forza Delivery o Cargo Expreso. El costo de envío te lo confirmamos por WhatsApp.</p>
           </fieldset>
 
           {/* 3. Pago */}
@@ -326,6 +334,10 @@ export default function CheckoutPage() {
             <div className="flex justify-between text-azul-oscuro/70">
               <span>Envío</span>
               <span>Por confirmar</span>
+            </div>
+            <div className="flex justify-between text-azul-oscuro/70">
+              <span>Entrega</span>
+              <span className="font-semibold text-azul-oscuro">1 a 2 días</span>
             </div>
             <div className="flex justify-between items-baseline pt-2">
               <span className="font-bold text-azul-oscuro">Total</span>

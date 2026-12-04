@@ -38,6 +38,7 @@ export type PaymentId = (typeof PAYMENT_METHODS)[number]["id"];
 export type CustomerInfo = {
   name: string;
   phone: string;
+  email: string;
   department: string;
   municipality: string;
   address: string;
@@ -49,6 +50,7 @@ export type CustomerInfo = {
 export const EMPTY_CUSTOMER: CustomerInfo = {
   name: "",
   phone: "",
+  email: "",
   department: "",
   municipality: "",
   address: "",
@@ -56,6 +58,10 @@ export const EMPTY_CUSTOMER: CustomerInfo = {
   payment: "contra_entrega",
   notes: "",
 };
+
+/** Lo que se le promete al cliente sobre la entrega (se muestra en producto, carrito y checkout) */
+export const DELIVERY_PROMISE = "Recíbela en 1 a 2 días";
+export const FOLLOW_UP = "Te damos seguimiento de tu pedido por WhatsApp hasta que llegue";
 
 export type CustomerErrors = Partial<Record<keyof CustomerInfo, string>>;
 
@@ -65,6 +71,7 @@ export function validateCustomer(c: CustomerInfo): CustomerErrors {
   const e: CustomerErrors = {};
   if (c.name.trim().length < 3) e.name = "Escribe tu nombre completo.";
   if (phoneDigits(c.phone).length !== 8) e.phone = "El teléfono debe tener 8 dígitos.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email.trim())) e.email = "Escribe un correo válido, ej. nombre@gmail.com.";
   if (!c.department) e.department = "Elige tu departamento.";
   if (c.municipality.trim().length < 2) e.municipality = "Escribe tu municipio.";
   if (c.address.trim().length < 6) e.address = "Escribe tu dirección completa.";
@@ -101,11 +108,12 @@ export function buildOrderMessage(items: CartItem[], c: CustomerInfo, ref: strin
     ),
     ``,
     `*Subtotal (${units} camisa${units !== 1 ? "s" : ""}): ${fmtQ(subtotal)}*`,
-    `Envío: por confirmar`,
+    `Envío: por confirmar (entrega en 1 a 2 días)`,
     ``,
     `*Mis datos*`,
     `Nombre: ${c.name.trim()}`,
     `Teléfono: ${phone.slice(0, 4)}-${phone.slice(4)}`,
+    `Correo: ${c.email.trim()}`,
     `Departamento: ${c.department}`,
     `Municipio: ${c.municipality.trim()}`,
     `Dirección: ${c.address.trim()}`,

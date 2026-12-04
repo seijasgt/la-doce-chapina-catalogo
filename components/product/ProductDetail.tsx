@@ -13,6 +13,7 @@ import ImageLightbox from "@/components/ImageLightbox";
 import ProductRail from "@/components/landing/ProductRail";
 import QtyStepper from "@/components/cart/QtyStepper";
 import SizeChartTable from "./SizeChartTable";
+import DeliveryNote from "@/components/cart/DeliveryNote";
 
 export default function ProductDetail({ initial, related }: { initial: Product; related: Product[] }) {
   const [product, setProduct] = useState(initial);
@@ -271,8 +272,10 @@ export default function ProductDetail({ initial, related }: { initial: Product; 
               ¿Dudas? Pregúntanos por WhatsApp
             </a>
 
+            <DeliveryNote className="mt-6" />
+
             {/* Beneficios */}
-            <ul className="mt-6 grid gap-2 text-sm text-azul-oscuro/80">
+            <ul className="mt-4 grid gap-2 text-sm text-azul-oscuro/80">
               <li className="flex gap-2.5"><span aria-hidden>🚚</span> Envío a toda Guatemala con Forza Delivery y Cargo Expreso.</li>
               <li className="flex gap-2.5"><span aria-hidden>💵</span> Paga contra entrega, por transferencia o con tarjeta.</li>
               <li className="flex gap-2.5"><span aria-hidden>📦</span> En stock: sale en cuanto confirmas tu pedido.</li>
