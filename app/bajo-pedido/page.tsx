@@ -90,7 +90,9 @@ export default function BajoPedidoPage() {
       .slice(0, 6)
       .forEach((w) => (query = query.ilike("busqueda", `%${w}%`)));
     const from = (f.pagina - 1) * POR_PAGINA;
+    // Siempre primero camisas, luego entrenamiento, chaquetas/sudaderos y al final shorts
     query
+      .order("orden_tipo", { ascending: true })
       .order("id", { ascending: false })
       .range(from, from + POR_PAGINA - 1)
       .then(({ data, count, error }) => {

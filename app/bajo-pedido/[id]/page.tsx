@@ -30,6 +30,7 @@ async function getRelated(p: BPProduct): Promise<BPProduct[]> {
     .neq("id", p.id)
     // Relacionados de niño solo para productos de niño
     [p.para === "Niño" ? "eq" : "neq"]("para", "Niño")
+    .order("orden_tipo", { ascending: true })
     .order("id", { ascending: false })
     .limit(8);
   return (data ?? []) as unknown as BPProduct[];

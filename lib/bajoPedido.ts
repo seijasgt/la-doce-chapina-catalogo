@@ -67,22 +67,27 @@ export const PARCHES = [
 export const BAJO_PEDIDO_NOTA = "Te confirmamos el tiempo de entrega y el anticipo por WhatsApp.";
 
 // ── Tallas ──
-const ADULTO = ["S", "M", "L", "XL", "2XL", "3XL", "4XL"];
+const ADULTO = ["S", "M", "L", "XL", "XXL"];
 const NINO = ["16", "18", "20", "22", "24", "26", "28"];
 const BEBE = ["9-12 meses"];
 
-/** Tallas disponibles según lo que dice el proveedor en el nombre (ej. "S-4XL", "Size 16-28") */
+/** Tallas disponibles. Adulto siempre hasta XXL (desde M si el proveedor solo la tiene desde M). */
 export function tallas(p: Pick<BPProduct, "para" | "titulo_original">): string[] {
   const t = p.titulo_original.toUpperCase();
   if (p.para === "Niño") {
     if (/BABY|9-?12/.test(t)) return BEBE;
     return /16\s*-\s*30/.test(t) ? [...NINO, "30"] : NINO;
   }
-  let max = "2XL";
-  if (/4XL|XXXXL|4XX/.test(t)) max = "4XL";
-  else if (/3XL|XXXL/.test(t)) max = "3XL";
   const desde = /\bM\s*-\s*\d?X/.test(t) ? "M" : "S";
-  return ADULTO.slice(ADULTO.indexOf(desde), ADULTO.indexOf(max) + 1);
+  return ADULTO.slice(ADULTO.indexOf(desde));
+}
+
+/** Tabla de tallas de bajo pedido: solo hasta XXL */
+export function tablaHastaXXL<T extends { rows: { size: string }[] }>(chart: T): T {
+  return {
+    ...chart,
+    rows: chart.rows.filter((r) => r.size !== "3XL" && r.size !== "4XL").map((r) => (r.size === "2XL" ? { ...r, size: "XXL" } : r)),
+  };
 }
 
 // ── Fotos y links ──
