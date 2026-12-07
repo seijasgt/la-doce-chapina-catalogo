@@ -38,12 +38,14 @@ export const PRECIOS = {
 };
 
 /** Precio base de un producto, sin personalización */
-export function precioBase(p: Pick<BPProduct, "tipo" | "version" | "para">): number {
+export function precioBase(p: Pick<BPProduct, "tipo" | "version" | "para" | "manga_larga">): number {
   if (p.tipo === "Short") return PRECIOS.short;
   if (p.tipo === "Chaqueta y sudadero") return PRECIOS.chaqueta;
-  if (p.para === "Niño") return PRECIOS.nino;
-  if (p.version === "Jugador") return PRECIOS.jugador;
-  return PRECIOS.fan;
+  // Camisas que ya vienen de manga larga: Q330 (aficionado y niño) / Q350 (jugador)
+  const extraManga = p.tipo === "Camisa" && p.manga_larga ? PRECIOS.mangaLarga : 0;
+  if (p.para === "Niño") return PRECIOS.nino + extraManga;
+  if (p.version === "Jugador") return PRECIOS.jugador + extraManga;
+  return PRECIOS.fan + extraManga;
 }
 
 /** Se puede poner nombre, número y parches (camisas y playeras, no chaquetas ni shorts) */
