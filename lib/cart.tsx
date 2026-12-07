@@ -14,7 +14,29 @@ export type CartItem = {
   qty: number;
   /** Unidades disponibles de esa talla cuando se agregó (tope de cantidad) */
   max: number;
+  /** "pedido" = catálogo bajo pedido (sin stock, se trae para el cliente). Sin valor = en stock. */
+  kind?: "stock" | "pedido";
+  /** Personalización (solo bajo pedido) */
+  custom?: CartCustom;
+  /** Link de la página del producto (si no es la de stock) */
+  href?: string;
 };
+
+export type CartCustom = {
+  dorsalName?: string;
+  dorsalNumber?: string;
+  patches?: string[];
+};
+
+/** Texto corto de la personalización, ej. "Dorsal: MESSI 10 · Parches: Champions League" */
+export function customLabel(c?: CartCustom): string {
+  if (!c) return "";
+  const parts: string[] = [];
+  const dorsal = [c.dorsalName?.trim().toUpperCase(), c.dorsalNumber?.trim()].filter(Boolean).join(" ");
+  if (dorsal) parts.push(`Dorsal: ${dorsal}`);
+  if (c.patches?.length) parts.push(`Parches: ${c.patches.join(", ")}`);
+  return parts.join(" · ");
+}
 
 type CartContextValue = {
   items: CartItem[];
@@ -25,8 +47,8 @@ type CartContextValue = {
   open: () => void;
   close: () => void;
   add: (item: Omit<CartItem, "qty">, qty?: number) => void;
-  setQty: (productId: number, size: string, qty: number) => void;
-  remove: (productId: number, size: string) => void;
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
   /** Ajusta los topes con el stock real (ej. al entrar al checkout) */
   syncStock: (stock: Map<string, number>) => void;
@@ -35,6 +57,9 @@ type CartContextValue = {
 const STORAGE_KEY = "l12-carrito";
 const CartContext = createContext<CartContextValue | null>(null);
 export const itemKey = (productId: number, size: string) => `${productId}|${size}`;
+/** Identifica una línea del carrito: misma camisa y talla, pero distinta personalización = otra línea */
+export const lineKey = (i: Pick<CartItem, "productId" | "size" | "kind" | "custom">) =>
+  i.kind === "pedido" ? `p${i.productId}|${i.size}|${customLabel(i.custom)}` : itemKey(i.productId, i.size);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -71,28 +96,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const add = useCallback((item: Omit<CartItem, "qty">, qty = 1) => {
     setItems((prev) => {
-      const k = itemKey(item.productId, item.size);
-      const found = prev.find((i) => itemKey(i.productId, i.size) === k);
+      const k = lineKey(item);
+      const found = prev.find((i) => lineKey(i) === k);
       if (found) {
-        return prev.map((i) =>
-          itemKey(i.productId, i.size) === k ? { ...i, ...item, qty: Math.min(i.qty + qty, item.max) } : i
-        );
+        return prev.map((i) => (lineKey(i) === k ? { ...i, ...item, qty: Math.min(i.qty + qty, item.max) } : i));
       }
       return [...prev, { ...item, qty: Math.min(qty, item.max) }];
     });
     setOpen(true);
   }, []);
 
-  const setQty = useCallback((productId: number, size: string, qty: number) => {
-    setItems((prev) =>
-      prev.map((i) =>
-        i.productId === productId && i.size === size ? { ...i, qty: Math.max(1, Math.min(qty, i.max)) } : i
-      )
-    );
+  const setQty = useCallback((key: string, qty: number) => {
+    setItems((prev) => prev.map((i) => (lineKey(i) === key ? { ...i, qty: Math.max(1, Math.min(qty, i.max)) } : i)));
   }, []);
 
-  const remove = useCallback((productId: number, size: string) => {
-    setItems((prev) => prev.filter((i) => !(i.productId === productId && i.size === size)));
+  const remove = useCallback((key: string) => {
+    setItems((prev) => prev.filter((i) => lineKey(i) !== key));
   }, []);
 
   const clear = useCallback(() => setItems([]), []);
@@ -100,6 +119,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const syncStock = useCallback((stock: Map<string, number>) => {
     setItems((prev) =>
       prev.map((i) => {
+        if (i.kind === "pedido") return i; // bajo pedido no depende del stock
         const max = stock.get(itemKey(i.productId, i.size)) ?? 0;
         return { ...i, max, qty: max > 0 ? Math.min(i.qty, max) : i.qty };
       })
