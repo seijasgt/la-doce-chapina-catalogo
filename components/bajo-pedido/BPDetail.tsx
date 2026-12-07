@@ -16,6 +16,7 @@ import {
   personalizable,
   puedeMangaLarga,
   precioBase,
+  tablaHastaXXL,
   tallas,
   type BPProduct,
 } from "@/lib/bajoPedido";
@@ -47,7 +48,7 @@ export default function BPDetail({ product: p, related }: { product: BPProduct; 
   const conDorsal = dorsal && (dName.trim() || dNumber.trim());
   const canManga = puedeMangaLarga(p);
   const unit = base + (manga && canManga ? PRECIOS.mangaLarga : 0) + (conDorsal ? PRECIOS.dorsal : 0) + patches.length * PRECIOS.parche;
-  const chart = p.para === "Niño" ? KIDS_CHART : p.version === "Jugador" ? PLAYER_CHART : FAN_CHART;
+  const chart = p.para === "Niño" ? KIDS_CHART : tablaHastaXXL(p.version === "Jugador" ? PLAYER_CHART : FAN_CHART);
   const tags = [p.liga, p.epoca === "Retro" ? "Retro" : null, p.version === "Jugador" ? "Versión jugador" : null, p.para !== "Hombre" ? p.para : null, p.manga_larga ? "Manga larga" : null, p.temporada].filter(Boolean) as string[];
 
   const touch = () => setAdded(false);
