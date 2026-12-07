@@ -7,6 +7,7 @@ import { useCart, lineKey, customLabel } from "@/lib/cart";
 import { fmtQ, productHref } from "@/lib/utils";
 import QtyStepper from "./QtyStepper";
 import DeliveryNote from "./DeliveryNote";
+import { BAJO_PEDIDO_NOTA } from "@/lib/bajoPedido";
 
 /** Carrito lateral: se abre desde el ícono del menú o al agregar una camisa */
 export default function CartDrawer() {
@@ -115,7 +116,10 @@ export default function CartDrawer() {
                 <p className="text-sm text-azul-oscuro/70">Subtotal</p>
                 <p className="font-display text-2xl text-azul-oscuro">{fmtQ(subtotal)}</p>
               </div>
-              <DeliveryNote compact />
+              {items.some((i) => i.kind !== "pedido") && <DeliveryNote compact />}
+              {items.some((i) => i.kind === "pedido") && (
+                <p className="text-xs font-semibold text-azul-oscuro">🧵 Bajo pedido: {BAJO_PEDIDO_NOTA}</p>
+              )}
               <p className="text-xs text-azul-oscuro/50">El costo de envío se confirma por WhatsApp según tu departamento.</p>
               <Link
                 href="/checkout"

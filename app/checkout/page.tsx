@@ -130,7 +130,10 @@ export default function CheckoutPage() {
             Abrimos WhatsApp con tu pedido <strong>{done.ref}</strong>. Solo presiona <strong>enviar</strong> en el chat y
             te confirmamos disponibilidad, envío y pago.
           </p>
-          <DeliveryNote className="mt-5 text-left" />
+          {done.items.some((i) => i.kind !== "pedido") && <DeliveryNote className="mt-5 text-left" />}
+          {done.items.some((i) => i.kind === "pedido") && (
+            <p className="mt-3 text-sm text-azul-oscuro/80">🧵 Bajo pedido: {BAJO_PEDIDO_NOTA}</p>
+          )}
           <a
             href={done.link}
             target="_blank"
@@ -202,7 +205,8 @@ export default function CheckoutPage() {
           <p className="text-[11px] uppercase tracking-[0.22em] text-dorado font-bold">Último paso</p>
           <h1 className="mt-1 font-display text-3xl sm:text-4xl tracking-wide uppercase">Finalizar pedido</h1>
           <p className="mt-2 text-sm text-white/80 max-w-xl">
-            Llena tus datos y te mandamos a WhatsApp con el pedido listo. Recíbela en 1 a 2 días, con seguimiento por WhatsApp.
+            Llena tus datos y te mandamos a WhatsApp con el pedido listo.{" "}
+            {hasStock ? "Lo que está en stock lo recibes en 1 a 2 días, con seguimiento por WhatsApp." : "Te damos seguimiento por WhatsApp hasta que lo recibas."}
           </p>
         </div>
       </header>
@@ -262,7 +266,7 @@ export default function CheckoutPage() {
                 <input name="reference" value={c.reference} onChange={(e) => set("reference", e.target.value)} className={`${field} border-azul-oscuro/15 mt-1`} placeholder="Ej. Casa blanca con portón negro, frente a la tienda" />
               </label>
             </div>
-            <DeliveryNote className="mt-4" />
+            {hasStock && <DeliveryNote className="mt-4" />}
             <p className="mt-2 text-xs text-azul-oscuro/50">Enviamos con Forza Delivery o Cargo Expreso. El costo de envío te lo confirmamos por WhatsApp.</p>
           </fieldset>
 
