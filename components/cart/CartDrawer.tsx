@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { useCart } from "@/lib/cart";
+import { useCart, lineKey, customLabel } from "@/lib/cart";
 import { fmtQ, productHref } from "@/lib/utils";
 import QtyStepper from "./QtyStepper";
 import DeliveryNote from "./DeliveryNote";
+import { BAJO_PEDIDO_NOTA } from "@/lib/bajoPedido";
 
 /** Carrito lateral: se abre desde el ícono del menú o al agregar una camisa */
 export default function CartDrawer() {
@@ -60,9 +61,9 @@ export default function CartDrawer() {
               {items.map((i) => {
                 const unavailable = i.max <= 0;
                 return (
-                  <li key={`${i.productId}|${i.size}`} className="py-4 flex gap-3">
+                  <li key={lineKey(i)} className="py-4 flex gap-3">
                     <Link
-                      href={productHref({ id: i.productId, name: i.name })}
+                      href={i.href ?? productHref({ id: i.productId, name: i.name })}
                       onClick={close}
                       className="w-20 h-20 shrink-0 rounded-lg bg-white border border-azul-oscuro/10 overflow-hidden flex items-center justify-center"
                     >
@@ -81,10 +82,16 @@ export default function CartDrawer() {
                           )}
                           <p className="font-display text-base leading-tight text-azul-oscuro">{i.name}</p>
                           <p className="text-xs text-azul-oscuro/60 mt-0.5">Talla {i.size}</p>
+                          {i.kind === "pedido" && (
+                            <p className="text-[11px] text-azul-oscuro/70 mt-0.5">
+                              <span className="font-bold text-azul">Bajo pedido</span>
+                              {i.custom && customLabel(i.custom) ? ` · ${customLabel(i.custom)}` : ""}
+                            </p>
+                          )}
                         </div>
                         <button
                           type="button"
-                          onClick={() => remove(i.productId, i.size)}
+                          onClick={() => remove(lineKey(i))}
                           className="text-xs text-azul-oscuro/50 hover:text-red-600 underline shrink-0"
                         >
                           Quitar
@@ -94,7 +101,7 @@ export default function CartDrawer() {
                         <p className="mt-2 text-xs font-bold text-red-600">Esta talla se agotó. Quítala para continuar.</p>
                       ) : (
                         <div className="mt-2 flex items-center justify-between">
-                          <QtyStepper size="sm" value={i.qty} max={i.max} onChange={(n) => setQty(i.productId, i.size, n)} />
+                          <QtyStepper size="sm" value={i.qty} max={i.max} onChange={(n) => setQty(lineKey(i), n)} />
                           <p className="font-display text-lg text-azul-oscuro">{fmtQ(i.price * i.qty)}</p>
                         </div>
                       )}
@@ -109,7 +116,10 @@ export default function CartDrawer() {
                 <p className="text-sm text-azul-oscuro/70">Subtotal</p>
                 <p className="font-display text-2xl text-azul-oscuro">{fmtQ(subtotal)}</p>
               </div>
-              <DeliveryNote compact />
+              {items.some((i) => i.kind !== "pedido") && <DeliveryNote compact />}
+              {items.some((i) => i.kind === "pedido") && (
+                <p className="text-xs font-semibold text-azul-oscuro">🧵 Bajo pedido: {BAJO_PEDIDO_NOTA}</p>
+              )}
               <p className="text-xs text-azul-oscuro/50">El costo de envío se confirma por WhatsApp según tu departamento.</p>
               <Link
                 href="/checkout"

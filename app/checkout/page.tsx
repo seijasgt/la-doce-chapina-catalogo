@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { useCart, itemKey, type CartItem } from "@/lib/cart";
+import { useCart, itemKey, lineKey, customLabel, type CartItem } from "@/lib/cart";
 import { fmtQ } from "@/lib/utils";
 import {
   DEPARTAMENTOS,
@@ -21,6 +21,7 @@ import SiteNav from "@/components/landing/SiteNav";
 import Footer from "@/components/Footer";
 import QtyStepper from "@/components/cart/QtyStepper";
 import DeliveryNote from "@/components/cart/DeliveryNote";
+import { BAJO_PEDIDO_NOTA } from "@/lib/bajoPedido";
 
 const CUSTOMER_KEY = "l12-cliente";
 
@@ -43,7 +44,7 @@ export default function CheckoutPage() {
   }, []);
 
   // Revisa el stock real de lo que hay en el carrito antes de pedir
-  const ids = cart.items.map((i) => i.productId).sort().join(",");
+  const ids = cart.items.filter((i) => i.kind !== "pedido").map((i) => i.productId).sort().join(",");
   useEffect(() => {
     if (!cart.ready) return;
     if (!ids) {
@@ -74,6 +75,8 @@ export default function CheckoutPage() {
   const items = cart.items;
   const unavailable = items.filter((i) => i.max <= 0);
   const { units, subtotal } = cartTotals(items);
+  const hasPedido = items.some((i) => i.kind === "pedido");
+  const hasStock = items.some((i) => i.kind !== "pedido");
 
   const set = <K extends keyof CustomerInfo>(k: K, v: CustomerInfo[K]) => {
     setC((prev) => ({ ...prev, [k]: v }));
@@ -107,7 +110,7 @@ export default function CheckoutPage() {
       .then(() => {}, () => {});
     supabase
       .from("catalog_leads")
-      .insert(items.map((i) => ({ product_id: i.productId, size: i.size, type: "pedido" })))
+      .insert(items.filter((i) => i.kind !== "pedido").map((i) => ({ product_id: i.productId, size: i.size, type: "pedido" })))
       .then(() => {}, () => {});
 
     setDone({ ref, link, items: [...items], subtotal, customer: c });
@@ -127,7 +130,10 @@ export default function CheckoutPage() {
             Abrimos WhatsApp con tu pedido <strong>{done.ref}</strong>. Solo presiona <strong>enviar</strong> en el chat y
             te confirmamos disponibilidad, envío y pago.
           </p>
-          <DeliveryNote className="mt-5 text-left" />
+          {done.items.some((i) => i.kind !== "pedido") && <DeliveryNote className="mt-5 text-left" />}
+          {done.items.some((i) => i.kind === "pedido") && (
+            <p className="mt-3 text-sm text-azul-oscuro/80">🧵 Bajo pedido: {BAJO_PEDIDO_NOTA}</p>
+          )}
           <a
             href={done.link}
             target="_blank"
@@ -140,9 +146,10 @@ export default function CheckoutPage() {
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-azul-oscuro/60">Resumen</p>
             <ul className="mt-2 space-y-1 text-sm text-azul-oscuro">
               {done.items.map((i) => (
-                <li key={itemKey(i.productId, i.size)} className="flex justify-between gap-3">
+                <li key={lineKey(i)} className="flex justify-between gap-3">
                   <span>
                     {i.name} · {i.size} × {i.qty}
+                    {i.kind === "pedido" && customLabel(i.custom) ? ` (${customLabel(i.custom)})` : ""}
                   </span>
                   <span className="font-semibold">{fmtQ(i.price * i.qty)}</span>
                 </li>
@@ -198,7 +205,8 @@ export default function CheckoutPage() {
           <p className="text-[11px] uppercase tracking-[0.22em] text-dorado font-bold">Último paso</p>
           <h1 className="mt-1 font-display text-3xl sm:text-4xl tracking-wide uppercase">Finalizar pedido</h1>
           <p className="mt-2 text-sm text-white/80 max-w-xl">
-            Llena tus datos y te mandamos a WhatsApp con el pedido listo. Recíbela en 1 a 2 días, con seguimiento por WhatsApp.
+            Llena tus datos y te mandamos a WhatsApp con el pedido listo.{" "}
+            {hasStock ? "Lo que está en stock lo recibes en 1 a 2 días, con seguimiento por WhatsApp." : "Te damos seguimiento por WhatsApp hasta que lo recibas."}
           </p>
         </div>
       </header>
@@ -258,7 +266,7 @@ export default function CheckoutPage() {
                 <input name="reference" value={c.reference} onChange={(e) => set("reference", e.target.value)} className={`${field} border-azul-oscuro/15 mt-1`} placeholder="Ej. Casa blanca con portón negro, frente a la tienda" />
               </label>
             </div>
-            <DeliveryNote className="mt-4" />
+            {hasStock && <DeliveryNote className="mt-4" />}
             <p className="mt-2 text-xs text-azul-oscuro/50">Enviamos con Forza Delivery o Cargo Expreso. El costo de envío te lo confirmamos por WhatsApp.</p>
           </fieldset>
 
@@ -299,7 +307,7 @@ export default function CheckoutPage() {
             {items.map((i) => {
               const out = !checking && i.max <= 0;
               return (
-                <li key={itemKey(i.productId, i.size)} className="py-3 flex gap-3">
+                <li key={lineKey(i)} className="py-3 flex gap-3">
                   <div className="w-14 h-14 shrink-0 rounded-md bg-crema overflow-hidden flex items-center justify-center">
                     {i.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -311,17 +319,23 @@ export default function CheckoutPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-azul-oscuro leading-tight">{i.name}</p>
                     <p className="text-xs text-azul-oscuro/60">Talla {i.size}</p>
+                    {i.kind === "pedido" && (
+                      <p className="text-[11px] text-azul-oscuro/70">
+                        <span className="font-bold text-azul">Bajo pedido</span>
+                        {customLabel(i.custom) ? ` · ${customLabel(i.custom)}` : ""}
+                      </p>
+                    )}
                     {out ? (
                       <p className="mt-1 text-xs font-bold text-red-600">
                         Se agotó.{" "}
-                        <button type="button" onClick={() => cart.remove(i.productId, i.size)} className="underline">
+                        <button type="button" onClick={() => cart.remove(lineKey(i))} className="underline">
                           Quitar
                         </button>
                       </p>
                     ) : (
                       <div className="mt-1.5 flex items-center justify-between gap-2">
-                        <QtyStepper size="sm" value={i.qty} max={i.max} onChange={(n) => cart.setQty(i.productId, i.size, n)} />
-                        <button type="button" onClick={() => cart.remove(i.productId, i.size)} className="text-[11px] text-azul-oscuro/50 underline">
+                        <QtyStepper size="sm" value={i.qty} max={i.max} onChange={(n) => cart.setQty(lineKey(i), n)} />
+                        <button type="button" onClick={() => cart.remove(lineKey(i))} className="text-[11px] text-azul-oscuro/50 underline">
                           Quitar
                         </button>
                       </div>
@@ -343,8 +357,11 @@ export default function CheckoutPage() {
             </div>
             <div className="flex justify-between text-azul-oscuro/70">
               <span>Entrega</span>
-              <span className="font-semibold text-azul-oscuro">1 a 2 días</span>
+              <span className="font-semibold text-azul-oscuro">{hasStock ? "En stock: 1 a 2 días" : "Bajo pedido"}</span>
             </div>
+            {hasPedido && (
+              <p className="text-xs text-azul-oscuro/60 pt-1">{BAJO_PEDIDO_NOTA}</p>
+            )}
             <div className="flex justify-between items-baseline pt-2">
               <span className="font-bold text-azul-oscuro">Total</span>
               <span className="font-display text-2xl text-azul-oscuro">{fmtQ(subtotal)}</span>

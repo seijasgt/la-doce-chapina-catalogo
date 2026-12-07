@@ -1,6 +1,7 @@
 import { fmtQ } from "./utils";
 import { whatsAppLink } from "./site";
-import type { CartItem } from "./cart";
+import { customLabel, type CartItem } from "./cart";
+import { BAJO_PEDIDO_NOTA } from "./bajoPedido";
 
 export const DEPARTAMENTOS = [
   "Guatemala",
@@ -102,13 +103,16 @@ export function buildOrderMessage(items: CartItem[], c: CustomerInfo, ref: strin
     `¡Hola! Quiero hacer este pedido 🛒`,
     ``,
     `*Pedido ${ref}*`,
-    ...items.map(
-      (i, n) =>
-        `${n + 1}. ${i.name} — Talla ${i.size} × ${i.qty} — ${fmtQ(i.price * i.qty)}${i.sku ? ` (${i.sku})` : ""}`
-    ),
+    ...items.map((i, n) => {
+      const line = `${n + 1}. ${i.name} — Talla ${i.size} × ${i.qty} — ${fmtQ(i.price * i.qty)}${i.sku ? ` (${i.sku})` : ""}`;
+      if (i.kind !== "pedido") return line;
+      const extra = customLabel(i.custom);
+      return `${line}\n   🧵 Bajo pedido${extra ? ` · ${extra}` : ""} (código ${i.productId})`;
+    }),
     ``,
     `*Subtotal (${units} camisa${units !== 1 ? "s" : ""}): ${fmtQ(subtotal)}*`,
-    `Envío: por confirmar (entrega en 1 a 2 días)`,
+    items.some((i) => i.kind !== "pedido") ? `Envío: por confirmar (en stock: entrega en 1 a 2 días)` : `Envío: por confirmar`,
+    ...(items.some((i) => i.kind === "pedido") ? [`Bajo pedido: ${BAJO_PEDIDO_NOTA}`] : []),
     ``,
     `*Mis datos*`,
     `Nombre: ${c.name.trim()}`,
@@ -138,7 +142,15 @@ export function orderRow(items: CartItem[], c: CustomerInfo, ref: string) {
     address_reference: c.reference.trim() || null,
     payment_method: c.payment,
     notes: c.notes.trim() || null,
-    items: items.map((i) => ({ product_id: i.productId, name: i.name, sku: i.sku, size: i.size, qty: i.qty, price: i.price })),
+    items: items.map((i) => ({
+      product_id: i.productId,
+      name: i.name,
+      sku: i.sku,
+      size: i.size,
+      qty: i.qty,
+      price: i.price,
+      ...(i.kind === "pedido" ? { tipo: "bajo_pedido", personalizacion: i.custom ?? null } : {}),
+    })),
     units,
     subtotal,
   };

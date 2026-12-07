@@ -10,10 +10,8 @@ export const SITE = {
   instagramUrl: "https://www.instagram.com/la_12_chapina/",
   tiktokUrl: "https://www.tiktok.com/@la_12_chapina?lang=es",
   facebookUrl: undefined as string | undefined,
-  // Temporal: mientras rehacemos el catálogo bajo pedido dentro de esta tienda,
-  // todo lo de "bajo pedido" lleva al catálogo de Netlify.
-  // Cuando el nuevo esté listo, cambia esto a "/bajo-pedido".
-  bajoPedidoHref: "https://la12chapina.netlify.app/",
+  // Catálogo bajo pedido dentro de esta tienda (antes estaba en Netlify)
+  bajoPedidoHref: "/bajo-pedido",
 };
 
 export const HOW_IT_WORKS = [
@@ -45,7 +43,7 @@ export const FAQ = [
   },
   {
     q: "¿Qué es un pedido personalizado (bajo pedido)?",
-    a: "Si la camisa que buscas no está en stock, la pedimos para ti, con el nombre, número y parches que quieras. Revisa nuestro catálogo bajo pedido y escríbenos para confirmar precio y tiempo de entrega.",
+    a: "Si la camisa que buscas no está en stock, la pedimos para ti, con el nombre, número y parches que quieras. Búscala en nuestro catálogo bajo pedido, personalízala y haz tu pedido; te confirmamos el tiempo de entrega por WhatsApp.",
   },
   {
     q: "¿Qué tallas manejan?",
