@@ -14,6 +14,7 @@ import {
   fotoPortada,
   fotosGrandes,
   personalizable,
+  puedeMangaLarga,
   precioBase,
   tallas,
   type BPProduct,
@@ -34,6 +35,7 @@ export default function BPDetail({ product: p, related }: { product: BPProduct; 
   const [lightbox, setLightbox] = useState(false);
   const [size, setSize] = useState<string | null>(null);
   const [sizeError, setSizeError] = useState(false);
+  const [manga, setManga] = useState(false);
   const [dorsal, setDorsal] = useState(false);
   const [dName, setDName] = useState("");
   const [dNumber, setDNumber] = useState("");
@@ -43,7 +45,8 @@ export default function BPDetail({ product: p, related }: { product: BPProduct; 
   const [added, setAdded] = useState(false);
 
   const conDorsal = dorsal && (dName.trim() || dNumber.trim());
-  const unit = base + (conDorsal ? PRECIOS.dorsal : 0) + patches.length * PRECIOS.parche;
+  const canManga = puedeMangaLarga(p);
+  const unit = base + (manga && canManga ? PRECIOS.mangaLarga : 0) + (conDorsal ? PRECIOS.dorsal : 0) + patches.length * PRECIOS.parche;
   const chart = p.para === "Niño" ? KIDS_CHART : p.version === "Jugador" ? PLAYER_CHART : FAN_CHART;
   const tags = [p.liga, p.epoca === "Retro" ? "Retro" : null, p.version === "Jugador" ? "Versión jugador" : null, p.para !== "Hombre" ? p.para : null, p.manga_larga ? "Manga larga" : null, p.temporada].filter(Boolean) as string[];
 
@@ -63,6 +66,7 @@ export default function BPDetail({ product: p, related }: { product: BPProduct; 
       return;
     }
     const custom: CartCustom = {};
+    if (manga && canManga) custom.mangaLarga = true;
     if (conDorsal) {
       custom.dorsalName = dName.trim().toUpperCase();
       custom.dorsalNumber = dNumber.trim();
@@ -205,6 +209,22 @@ export default function BPDetail({ product: p, related }: { product: BPProduct; 
             {canCustom && (
               <div className="mt-6 rounded-xl border border-azul-oscuro/10 bg-white p-4">
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-azul-oscuro">Personalízala</p>
+                {canManga && (
+                  <label className="mt-3 flex items-center gap-2.5 text-sm text-azul-oscuro cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={manga}
+                      onChange={(e) => {
+                        setManga(e.target.checked);
+                        touch();
+                      }}
+                      className="w-4 h-4 accent-azul-oscuro"
+                    />
+                    <span>
+                      <strong>Manga larga</strong> <span className="text-azul-oscuro/60">(+{fmtQ(PRECIOS.mangaLarga)})</span>
+                    </span>
+                  </label>
+                )}
                 <label className="mt-3 flex items-center gap-2.5 text-sm text-azul-oscuro cursor-pointer">
                   <input
                     type="checkbox"

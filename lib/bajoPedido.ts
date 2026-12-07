@@ -33,6 +33,7 @@ export const PRECIOS = {
   short: 120,
   chaqueta: 450, // chaquetas, sudaderos, rompevientos y conjuntos de entrenamiento
   dorsal: 30, // nombre y/o número
+  mangaLarga: 30, // pedir en manga larga una camisa que viene en manga corta
   parche: 10, // cada parche
 };
 
@@ -47,6 +48,9 @@ export function precioBase(p: Pick<BPProduct, "tipo" | "version" | "para">): num
 
 /** Se puede poner nombre, número y parches (camisas y playeras, no chaquetas ni shorts) */
 export const personalizable = (p: Pick<BPProduct, "tipo">) => p.tipo === "Camisa" || p.tipo === "Entrenamiento";
+
+/** Camisas de manga corta que se pueden pedir en manga larga */
+export const puedeMangaLarga = (p: Pick<BPProduct, "tipo" | "manga_larga">) => p.tipo === "Camisa" && !p.manga_larga;
 
 export const PARCHES = [
   "Champions League",

@@ -220,7 +220,7 @@ export default function BajoPedidoPage() {
           <p className="text-[11px] uppercase tracking-[0.22em] text-dorado font-bold">Bajo pedido</p>
           <h1 className="mt-1 font-display text-3xl sm:text-4xl tracking-wide uppercase">Personalízala y te la traemos</h1>
           <p className="mt-2 text-sm text-white/80 max-w-2xl">
-            Miles de camisas de clubes, selecciones y retro. Elige tu talla, agrégale nombre y número (+{fmtQ(PRECIOS.dorsal)}) o
+            Miles de camisas de clubes, selecciones y retro. Elige tu talla, pídela en manga larga (+{fmtQ(PRECIOS.mangaLarga)}), agrégale nombre y número (+{fmtQ(PRECIOS.dorsal)}) o
             parches (+{fmtQ(PRECIOS.parche)} c/u) y haz tu pedido. Te confirmamos todo por WhatsApp.
           </p>
         </div>

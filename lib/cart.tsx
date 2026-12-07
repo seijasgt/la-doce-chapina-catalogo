@@ -23,6 +23,7 @@ export type CartItem = {
 };
 
 export type CartCustom = {
+  mangaLarga?: boolean;
   dorsalName?: string;
   dorsalNumber?: string;
   patches?: string[];
@@ -32,6 +33,7 @@ export type CartCustom = {
 export function customLabel(c?: CartCustom): string {
   if (!c) return "";
   const parts: string[] = [];
+  if (c.mangaLarga) parts.push("Manga larga");
   const dorsal = [c.dorsalName?.trim().toUpperCase(), c.dorsalNumber?.trim()].filter(Boolean).join(" ");
   if (dorsal) parts.push(`Dorsal: ${dorsal}`);
   if (c.patches?.length) parts.push(`Parches: ${c.patches.join(", ")}`);
