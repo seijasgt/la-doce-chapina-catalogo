@@ -23,7 +23,7 @@ export const HOW_IT_WORKS = [
   {
     n: "2",
     title: "Confirma tu pedido",
-    text: "Confírmalo con nosotros por WhatsApp con un solo clic. Paga con tarjeta, por transferencia o en efectivo al recibir.",
+    text: "Confírmalo con nosotros por WhatsApp con un solo clic. Paga por transferencia o en efectivo al recibir.",
   },
   {
     n: "3",
@@ -39,15 +39,15 @@ export const FAQ = [
   },
   {
     q: "¿Cómo puedo pagar?",
-    a: "Con tarjeta, por transferencia bancaria o en efectivo al recibir tu pedido.",
+    a: "Por transferencia bancaria o depósito, o en efectivo al recibir tu pedido. En los pedidos personalizados se paga un anticipo del 50% al hacer el pedido.",
   },
   {
     q: "¿Qué es un pedido personalizado (bajo pedido)?",
-    a: "Si la camisa que buscas no está en stock, la pedimos para ti, con el nombre, número y parches que quieras. Búscala en nuestro catálogo bajo pedido, personalízala y haz tu pedido; te confirmamos el tiempo de entrega por WhatsApp.",
+    a: "Si la camisa que buscas no está en stock, la pedimos para ti, con el nombre, número y parches que quieras. Búscala en nuestro catálogo bajo pedido, personalízala y haz tu pedido; como es un producto importado, llega en 4 a 6 semanas. Se paga un anticipo del 50% al hacer el pedido y el resto al recibirlo.",
   },
   {
     q: "¿Qué tallas manejan?",
-    a: "Tallas de adulto de S a 4XL y tallas de niño. En cada camisa ves exactamente qué tallas hay disponibles.",
+    a: "Tallas de adulto de S a XXL y tallas de niño. En cada camisa ves exactamente qué tallas hay disponibles.",
   },
 ];
 

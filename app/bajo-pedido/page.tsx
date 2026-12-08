@@ -78,9 +78,9 @@ export default function BajoPedidoPage() {
     if (f.tipo) query = query.eq("tipo", f.tipo);
     if (f.version) query = query.eq("version", f.version);
     if (f.epoca) query = query.eq("epoca", f.epoca);
-    // La ropa de niño solo aparece cuando se marca el filtro "Niño"
+    // La ropa de niño y de mujer solo aparece cuando se marca su filtro
     if (f.para) query = query.eq("para", f.para);
-    else query = query.neq("para", "Niño");
+    else query = query.eq("para", "Hombre");
     if (f.liga) query = query.eq("liga", f.liga);
     if (f.equipo) query = query.eq("equipo", f.equipo);
     if (f.manga) query = query.eq("manga_larga", true);

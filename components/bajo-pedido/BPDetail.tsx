@@ -7,7 +7,9 @@ import { whatsAppLink } from "@/lib/site";
 import { fmtQ } from "@/lib/utils";
 import { FAN_CHART, KIDS_CHART, PLAYER_CHART } from "@/lib/sizeChart";
 import {
-  BAJO_PEDIDO_NOTA,
+  ANTICIPO_PCT,
+  BAJO_PEDIDO_SEMANAS,
+  anticipo,
   PARCHES,
   PRECIOS,
   bpHref,
@@ -172,6 +174,11 @@ export default function BPDetail({ product: p, related }: { product: BPProduct; 
             )}
             <p className="font-display text-3xl text-azul-oscuro mt-4">{fmtQ(unit)}</p>
             {unit !== base && <p className="text-xs text-azul-oscuro/60">Camisa {fmtQ(base)} + personalización</p>}
+            <p className="mt-2 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-azul/10 px-2.5 py-1.5 text-xs text-azul-oscuro">
+              <span>🧵 <strong>Llega en {BAJO_PEDIDO_SEMANAS}</strong></span>
+              <span aria-hidden>·</span>
+              <span>Anticipo {ANTICIPO_PCT}%: {fmtQ(anticipo(unit))}</span>
+            </p>
 
             {/* Tallas */}
             <div className="mt-6">
@@ -307,6 +314,9 @@ export default function BPDetail({ product: p, related }: { product: BPProduct; 
                 Agregar al carrito · {fmtQ(unit * qty)}
               </button>
             </div>
+            <p className="mt-2 text-xs text-azul-oscuro/70">
+              Hoy pagas el anticipo de <strong>{fmtQ(anticipo(unit * qty))}</strong> ({ANTICIPO_PCT}%) y <strong>{fmtQ(unit * qty - anticipo(unit * qty))}</strong> al recibirla.
+            </p>
             {added && (
               <p className="mt-3 text-sm text-azul-oscuro">
                 ✓ Agregada al carrito.{" "}
@@ -327,12 +337,16 @@ export default function BPDetail({ product: p, related }: { product: BPProduct; 
               <p className="text-sm font-bold text-azul-oscuro flex items-center gap-2">
                 <span aria-hidden>🧵</span> Producto bajo pedido
               </p>
-              <p className="mt-0.5 text-xs text-azul-oscuro/75">La pedimos para ti con tu talla y personalización. {BAJO_PEDIDO_NOTA}</p>
+              <ul className="mt-1.5 space-y-1 text-xs text-azul-oscuro/80">
+                <li>• La pedimos para ti con tu talla y personalización.</li>
+                <li>• Es un producto importado: <strong>llega en {BAJO_PEDIDO_SEMANAS}</strong>.</li>
+                <li>• Pagas <strong>{ANTICIPO_PCT}% de anticipo</strong> al hacer el pedido (transferencia o depósito) y el resto al recibirla.</li>
+              </ul>
             </div>
 
             <ul className="mt-4 grid gap-2 text-sm text-azul-oscuro/80">
               <li className="flex gap-2.5"><span aria-hidden>🚚</span> Envío a toda Guatemala con Forza Delivery y Cargo Expreso.</li>
-              <li className="flex gap-2.5"><span aria-hidden>💵</span> Paga por transferencia, con tarjeta o contra entrega.</li>
+              <li className="flex gap-2.5"><span aria-hidden>💵</span> Anticipo por transferencia o depósito; el resto contra entrega o por transferencia.</li>
               <li className="flex gap-2.5"><span aria-hidden>💬</span> Te damos seguimiento por WhatsApp hasta que la recibas.</li>
             </ul>
 
