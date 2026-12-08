@@ -131,7 +131,7 @@ export default function CartDrawer() {
                   </div>
                 </div>
               )}
-              <p className="text-xs text-azul-oscuro/50">El costo de envío se confirma por WhatsApp según tu departamento.</p>
+              <p className="text-xs text-azul-oscuro/50">Envío gratis a toda Guatemala.</p>
               <Link
                 href="/checkout"
                 onClick={close}

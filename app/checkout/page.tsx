@@ -190,7 +190,7 @@ export default function CheckoutPage() {
                 </div>
               </>
             )}
-            <p className="mt-1 text-xs text-azul-oscuro/50">Envío por confirmar.</p>
+            <p className="mt-1 text-xs text-azul-oscuro/50">Envío gratis a toda Guatemala.</p>
           </div>
           <Link href="/catalogo" className="mt-6 inline-block text-xs font-bold uppercase tracking-wide text-azul underline">
             Seguir viendo camisas
@@ -298,7 +298,7 @@ export default function CheckoutPage() {
               </label>
             </div>
             {hasStock && <DeliveryNote className="mt-4" />}
-            <p className="mt-2 text-xs text-azul-oscuro/50">Enviamos con Forza Delivery o Cargo Expreso. El costo de envío te lo confirmamos por WhatsApp.</p>
+            <p className="mt-2 text-xs text-azul-oscuro/50">Enviamos con Forza Delivery o Cargo Expreso. El envío es gratis a toda Guatemala.</p>
           </fieldset>
 
           {/* 3. Pago */}
@@ -393,7 +393,7 @@ export default function CheckoutPage() {
             </div>
             <div className="flex justify-between text-azul-oscuro/70">
               <span>Envío</span>
-              <span>Por confirmar</span>
+              <span className="font-bold text-green-700">Gratis</span>
             </div>
             <div className="flex justify-between text-azul-oscuro/70">
               <span>Entrega</span>

@@ -6,6 +6,7 @@ import SiteNav from "@/components/landing/SiteNav";
 import ProductRail from "@/components/landing/ProductRail";
 import CategorySlider from "@/components/landing/CategorySlider";
 import Footer from "@/components/Footer";
+import EnvioGratisTira from "@/components/landing/EnvioGratisTira";
 
 // Portadas fijas de las colecciones (si falta una, se usa la foto de un producto)
 const COLLECTION_COVERS: Record<string, string> = {
@@ -37,6 +38,7 @@ export default async function Home() {
   return (
     <main className="min-h-screen bg-crema">
       <SiteNav />
+      <EnvioGratisTira />
 
       {/* ═══ HERO ═══ */}
       <section className="relative overflow-hidden bg-azul-oscuro text-white">
@@ -63,7 +65,7 @@ export default async function Home() {
             </h1>
             <p className="mt-6 text-white/75 text-base sm:text-lg max-w-md">
               Camisas de fútbol retro y de temporada, en stock o bajo pedido, con
-              envío a toda Guatemala.
+              envío gratis a toda Guatemala.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
               <Link

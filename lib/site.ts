@@ -35,7 +35,7 @@ export const HOW_IT_WORKS = [
 export const FAQ = [
   {
     q: "¿Hacen envíos a todo el país?",
-    a: "Sí. Enviamos a todos los departamentos de Guatemala con Forza Delivery y Cargo Expreso. Tu pedido llega en 1 a 2 días y te damos seguimiento por WhatsApp hasta que tu camisa llegue.",
+    a: "Sí, y el envío es gratis. Enviamos a todos los departamentos de Guatemala con Forza Delivery y Cargo Expreso. Tu pedido llega en 1 a 2 días y te damos seguimiento por WhatsApp hasta que tu camisa llegue.",
   },
   {
     q: "¿Cómo puedo pagar?",
