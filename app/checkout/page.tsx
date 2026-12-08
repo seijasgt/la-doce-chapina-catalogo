@@ -13,6 +13,7 @@ import {
   orderRef,
   orderWhatsAppLink,
   orderRow,
+  pagos,
   validateCustomer,
   type CustomerErrors,
   type CustomerInfo,
@@ -21,11 +22,11 @@ import SiteNav from "@/components/landing/SiteNav";
 import Footer from "@/components/Footer";
 import QtyStepper from "@/components/cart/QtyStepper";
 import DeliveryNote from "@/components/cart/DeliveryNote";
-import { BAJO_PEDIDO_NOTA } from "@/lib/bajoPedido";
+import { ANTICIPO_PCT, BAJO_PEDIDO_SEMANAS } from "@/lib/bajoPedido";
 
 const CUSTOMER_KEY = "l12-cliente";
 
-type Done = { ref: string; link: string; items: CartItem[]; subtotal: number; customer: CustomerInfo };
+type Done = { ref: string; link: string; items: CartItem[]; subtotal: number; anticipo: number; customer: CustomerInfo };
 
 export default function CheckoutPage() {
   const cart = useCart();
@@ -33,13 +34,20 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState<CustomerErrors>({});
   const [done, setDone] = useState<Done | null>(null);
   const [checking, setChecking] = useState(true);
+  const [acepto, setAcepto] = useState(false);
+  const [aceptoError, setAceptoError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   // Datos guardados de una compra anterior (en este mismo teléfono/compu)
   useEffect(() => {
     try {
       const raw = localStorage.getItem(CUSTOMER_KEY);
-      if (raw) setC({ ...EMPTY_CUSTOMER, ...JSON.parse(raw), notes: "" });
+      if (raw) {
+        const saved = { ...EMPTY_CUSTOMER, ...JSON.parse(raw), notes: "" };
+        // Si guardó una forma de pago que ya no existe (ej. tarjeta), vuelve a la de siempre
+        if (!PAYMENT_METHODS.some((m) => m.id === saved.payment)) saved.payment = EMPTY_CUSTOMER.payment;
+        setC(saved);
+      }
     } catch {}
   }, []);
 
@@ -77,6 +85,7 @@ export default function CheckoutPage() {
   const { units, subtotal } = cartTotals(items);
   const hasPedido = items.some((i) => i.kind === "pedido");
   const hasStock = items.some((i) => i.kind !== "pedido");
+  const pg = pagos(items);
 
   const set = <K extends keyof CustomerInfo>(k: K, v: CustomerInfo[K]) => {
     setC((prev) => ({ ...prev, [k]: v }));
@@ -94,6 +103,11 @@ export default function CheckoutPage() {
       return;
     }
     if (!items.length || unavailable.length) return;
+    if (hasPedido && !acepto) {
+      setAceptoError(true);
+      document.getElementById("acepto-bajo-pedido")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
 
     const ref = orderRef();
     const link = orderWhatsAppLink(items, c, ref);
@@ -113,7 +127,7 @@ export default function CheckoutPage() {
       .insert(items.filter((i) => i.kind !== "pedido").map((i) => ({ product_id: i.productId, size: i.size, type: "pedido" })))
       .then(() => {}, () => {});
 
-    setDone({ ref, link, items: [...items], subtotal, customer: c });
+    setDone({ ref, link, items: [...items], subtotal, anticipo: pg.anticipo, customer: c });
     cart.clear();
     window.scrollTo({ top: 0 });
   }
@@ -132,7 +146,12 @@ export default function CheckoutPage() {
           </p>
           {done.items.some((i) => i.kind !== "pedido") && <DeliveryNote className="mt-5 text-left" />}
           {done.items.some((i) => i.kind === "pedido") && (
-            <p className="mt-3 text-sm text-azul-oscuro/80">🧵 Bajo pedido: {BAJO_PEDIDO_NOTA}</p>
+            <div className="mt-5 text-left rounded-lg border border-azul/30 bg-azul/5 px-4 py-3 text-sm text-azul-oscuro">
+              <p className="font-bold">🧵 Bajo pedido: llega en {BAJO_PEDIDO_SEMANAS}</p>
+              <p className="mt-1">
+                Para confirmarlo te mandamos por WhatsApp los datos para pagar el anticipo de <strong>{fmtQ(done.anticipo)}</strong> ({ANTICIPO_PCT}%). El resto lo pagas al recibirlo.
+              </p>
+            </div>
           )}
           <a
             href={done.link}
@@ -159,6 +178,18 @@ export default function CheckoutPage() {
               <span>Subtotal</span>
               <span>{fmtQ(done.subtotal)}</span>
             </div>
+            {done.anticipo > 0 && (
+              <>
+                <div className="mt-1 flex justify-between text-sm text-azul-oscuro">
+                  <span>Anticipo bajo pedido ({ANTICIPO_PCT}%)</span>
+                  <span className="font-semibold">{fmtQ(done.anticipo)}</span>
+                </div>
+                <div className="flex justify-between text-sm text-azul-oscuro/70">
+                  <span>Al recibir</span>
+                  <span>{fmtQ(done.subtotal - done.anticipo)}</span>
+                </div>
+              </>
+            )}
             <p className="mt-1 text-xs text-azul-oscuro/50">Envío por confirmar.</p>
           </div>
           <Link href="/catalogo" className="mt-6 inline-block text-xs font-bold uppercase tracking-wide text-azul underline">
@@ -274,7 +305,16 @@ export default function CheckoutPage() {
           <fieldset className="bg-white rounded-xl border border-azul-oscuro/10 p-5 sm:p-6">
             <legend className="sr-only">Forma de pago</legend>
             <Step n={3} title="Forma de pago" />
-            <div className="mt-4 grid gap-2.5">
+            {hasPedido && (
+              <div className="mt-4 rounded-lg border border-azul/30 bg-azul/5 px-4 py-3 text-sm text-azul-oscuro">
+                <p className="font-bold">🧵 Anticipo de bajo pedido: {fmtQ(pg.anticipo)}</p>
+                <p className="mt-0.5 text-xs text-azul-oscuro/75">
+                  Es el {ANTICIPO_PCT}% de lo que va bajo pedido. Lo pagas por transferencia o depósito cuando te confirmemos por WhatsApp; con eso hacemos el pedido al proveedor.
+                </p>
+              </div>
+            )}
+            {hasPedido && <p className="mt-4 text-xs font-bold text-azul-oscuro">¿Cómo pagas el resto al recibir?</p>}
+            <div className={`${hasPedido ? "mt-2" : "mt-4"} grid gap-2.5`}>
               {PAYMENT_METHODS.map((m) => {
                 const active = c.payment === m.id;
                 return (
@@ -357,16 +397,46 @@ export default function CheckoutPage() {
             </div>
             <div className="flex justify-between text-azul-oscuro/70">
               <span>Entrega</span>
-              <span className="font-semibold text-azul-oscuro">{hasStock ? "En stock: 1 a 2 días" : "Bajo pedido"}</span>
+              <span className="font-semibold text-azul-oscuro text-right">
+                {hasStock && <span className="block">En stock: 1 a 2 días</span>}
+                {hasPedido && <span className="block">Bajo pedido: {BAJO_PEDIDO_SEMANAS}</span>}
+              </span>
             </div>
-            {hasPedido && (
-              <p className="text-xs text-azul-oscuro/60 pt-1">{BAJO_PEDIDO_NOTA}</p>
-            )}
             <div className="flex justify-between items-baseline pt-2">
               <span className="font-bold text-azul-oscuro">Total</span>
               <span className="font-display text-2xl text-azul-oscuro">{fmtQ(subtotal)}</span>
             </div>
+            {hasPedido && (
+              <div className="mt-2 rounded-lg bg-crema px-3 py-2.5 space-y-1">
+                <div className="flex justify-between font-bold text-azul-oscuro">
+                  <span>Anticipo hoy ({ANTICIPO_PCT}% bajo pedido)</span>
+                  <span>{fmtQ(pg.anticipo)}</span>
+                </div>
+                <div className="flex justify-between text-azul-oscuro/70">
+                  <span>Al recibir</span>
+                  <span>{fmtQ(pg.alRecibir)}</span>
+                </div>
+              </div>
+            )}
           </div>
+
+          {hasPedido && (
+            <label id="acepto-bajo-pedido" className={`mt-4 flex items-start gap-2.5 rounded-lg border-2 p-3 cursor-pointer ${aceptoError && !acepto ? "border-red-500" : "border-azul-oscuro/10"}`}>
+              <input
+                type="checkbox"
+                checked={acepto}
+                onChange={(e) => {
+                  setAcepto(e.target.checked);
+                  setAceptoError(false);
+                }}
+                className="mt-0.5 accent-[#1C3D6E]"
+              />
+              <span className="text-xs text-azul-oscuro">
+                Entiendo que lo bajo pedido es importado, <strong>llega en {BAJO_PEDIDO_SEMANAS}</strong>, y que pago <strong>{ANTICIPO_PCT}% de anticipo</strong> para confirmarlo y el resto al recibirlo.
+              </span>
+            </label>
+          )}
+          {aceptoError && !acepto && <p className="mt-1 text-xs font-bold text-red-600">Marca la casilla para continuar.</p>}
 
           {unavailable.length > 0 && !checking && (
             <p className="mt-3 text-xs font-bold text-red-600">Quita las tallas agotadas para poder enviar tu pedido.</p>

@@ -1,7 +1,7 @@
 import { fmtQ } from "./utils";
 import { whatsAppLink } from "./site";
 import { customLabel, type CartItem } from "./cart";
-import { BAJO_PEDIDO_NOTA } from "./bajoPedido";
+import { ANTICIPO_PCT, BAJO_PEDIDO_NOTA, anticipo } from "./bajoPedido";
 
 export const DEPARTAMENTOS = [
   "Guatemala",
@@ -31,7 +31,6 @@ export const DEPARTAMENTOS = [
 export const PAYMENT_METHODS = [
   { id: "contra_entrega", label: "Contra entrega", help: "Pagas en efectivo al recibir tu pedido." },
   { id: "transferencia", label: "Transferencia o depósito", help: "Te enviamos los datos de la cuenta por WhatsApp." },
-  { id: "tarjeta", label: "Tarjeta", help: "Te enviamos un link de pago por WhatsApp." },
 ] as const;
 
 export type PaymentId = (typeof PAYMENT_METHODS)[number]["id"];
@@ -94,10 +93,21 @@ export function cartTotals(items: CartItem[]) {
   return { units, subtotal };
 }
 
+/** Cómo se divide el pago cuando hay productos bajo pedido: anticipo hoy y el resto al recibir */
+export function pagos(items: CartItem[]) {
+  const { subtotal } = cartTotals(items);
+  const pedido = items.filter((i) => i.kind === "pedido").reduce((a, i) => a + i.qty * i.price, 0);
+  const hoy = anticipo(pedido);
+  return { pedido, anticipo: hoy, alRecibir: subtotal - hoy };
+}
+
+export const metodoPago = (id: string) => PAYMENT_METHODS.find((p) => p.id === id) ?? PAYMENT_METHODS[0];
+
 /** Arma el mensaje completo del pedido para WhatsApp */
 export function buildOrderMessage(items: CartItem[], c: CustomerInfo, ref: string): string {
   const { units, subtotal } = cartTotals(items);
-  const pay = PAYMENT_METHODS.find((p) => p.id === c.payment)!;
+  const pay = metodoPago(c.payment);
+  const pg = pagos(items);
   const phone = phoneDigits(c.phone);
   const lines = [
     `¡Hola! Quiero hacer este pedido 🛒`,
@@ -112,7 +122,13 @@ export function buildOrderMessage(items: CartItem[], c: CustomerInfo, ref: strin
     ``,
     `*Subtotal (${units} camisa${units !== 1 ? "s" : ""}): ${fmtQ(subtotal)}*`,
     items.some((i) => i.kind !== "pedido") ? `Envío: por confirmar (en stock: entrega en 1 a 2 días)` : `Envío: por confirmar`,
-    ...(items.some((i) => i.kind === "pedido") ? [`Bajo pedido: ${BAJO_PEDIDO_NOTA}`] : []),
+    ...(pg.pedido > 0
+      ? [
+          `Bajo pedido: ${BAJO_PEDIDO_NOTA}`,
+          `*Anticipo ${ANTICIPO_PCT}% (bajo pedido): ${fmtQ(pg.anticipo)}* — por transferencia o depósito`,
+          `Resto al recibir: ${fmtQ(pg.alRecibir)} + envío`,
+        ]
+      : []),
     ``,
     `*Mis datos*`,
     `Nombre: ${c.name.trim()}`,
@@ -122,7 +138,7 @@ export function buildOrderMessage(items: CartItem[], c: CustomerInfo, ref: strin
     `Municipio: ${c.municipality.trim()}`,
     `Dirección: ${c.address.trim()}`,
     ...(c.reference.trim() ? [`Referencias: ${c.reference.trim()}`] : []),
-    `Pago: ${pay.label}`,
+    pg.pedido > 0 ? `Pago del resto: ${pay.label}` : `Pago: ${pay.label}`,
     ...(c.notes.trim() ? [``, `Notas: ${c.notes.trim()}`] : []),
   ];
   return lines.join("\n");

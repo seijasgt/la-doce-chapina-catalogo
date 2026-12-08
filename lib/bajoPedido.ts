@@ -64,7 +64,11 @@ export const PARCHES = [
 ];
 
 /** Lo que se le dice al cliente sobre los pedidos personalizados */
-export const BAJO_PEDIDO_NOTA = "Te confirmamos el tiempo de entrega y el anticipo por WhatsApp.";
+export const BAJO_PEDIDO_SEMANAS = "4 a 6 semanas";
+export const ANTICIPO_PCT = 50;
+export const BAJO_PEDIDO_NOTA = `Es importado: llega en ${BAJO_PEDIDO_SEMANAS}. Pagas ${ANTICIPO_PCT}% de anticipo al hacer el pedido y el resto al recibirlo.`;
+/** Anticipo (redondeado hacia arriba al quetzal) */
+export const anticipo = (monto: number) => Math.ceil((monto * ANTICIPO_PCT) / 100);
 
 // ── Tallas ──
 const ADULTO = ["S", "M", "L", "XL", "XXL"];

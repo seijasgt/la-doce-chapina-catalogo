@@ -28,8 +28,8 @@ async function getRelated(p: BPProduct): Promise<BPProduct[]> {
     .select(BP_SELECT)
     .eq("equipo", p.equipo)
     .neq("id", p.id)
-    // Relacionados de niño solo para productos de niño
-    [p.para === "Niño" ? "eq" : "neq"]("para", "Niño")
+    // Relacionados del mismo público (hombre, mujer o niño)
+    .eq("para", p.para)
     .order("orden_tipo", { ascending: true })
     .order("id", { ascending: false })
     .limit(8);

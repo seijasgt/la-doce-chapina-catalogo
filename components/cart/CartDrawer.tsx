@@ -7,7 +7,8 @@ import { useCart, lineKey, customLabel } from "@/lib/cart";
 import { fmtQ, productHref } from "@/lib/utils";
 import QtyStepper from "./QtyStepper";
 import DeliveryNote from "./DeliveryNote";
-import { BAJO_PEDIDO_NOTA } from "@/lib/bajoPedido";
+import { ANTICIPO_PCT, BAJO_PEDIDO_SEMANAS } from "@/lib/bajoPedido";
+import { pagos } from "@/lib/checkout";
 
 /** Carrito lateral: se abre desde el ícono del menú o al agregar una camisa */
 export default function CartDrawer() {
@@ -118,7 +119,17 @@ export default function CartDrawer() {
               </div>
               {items.some((i) => i.kind !== "pedido") && <DeliveryNote compact />}
               {items.some((i) => i.kind === "pedido") && (
-                <p className="text-xs font-semibold text-azul-oscuro">🧵 Bajo pedido: {BAJO_PEDIDO_NOTA}</p>
+                <div className="rounded-lg bg-azul/5 border border-azul/20 px-3 py-2 text-xs text-azul-oscuro space-y-0.5">
+                  <p className="font-semibold">🧵 Bajo pedido: llega en {BAJO_PEDIDO_SEMANAS}</p>
+                  <div className="flex justify-between">
+                    <span>Anticipo hoy ({ANTICIPO_PCT}%)</span>
+                    <span className="font-bold">{fmtQ(pagos(items).anticipo)}</span>
+                  </div>
+                  <div className="flex justify-between text-azul-oscuro/70">
+                    <span>Al recibir</span>
+                    <span>{fmtQ(pagos(items).alRecibir)}</span>
+                  </div>
+                </div>
               )}
               <p className="text-xs text-azul-oscuro/50">El costo de envío se confirma por WhatsApp según tu departamento.</p>
               <Link
