@@ -121,12 +121,12 @@ export function buildOrderMessage(items: CartItem[], c: CustomerInfo, ref: strin
     }),
     ``,
     `*Subtotal (${units} camisa${units !== 1 ? "s" : ""}): ${fmtQ(subtotal)}*`,
-    items.some((i) => i.kind !== "pedido") ? `Envío: por confirmar (en stock: entrega en 1 a 2 días)` : `Envío: por confirmar`,
+    items.some((i) => i.kind !== "pedido") ? `Envío: gratis (en stock: entrega en 1 a 2 días)` : `Envío: gratis`,
     ...(pg.pedido > 0
       ? [
           `Bajo pedido: ${BAJO_PEDIDO_NOTA}`,
           `*Anticipo ${ANTICIPO_PCT}% (bajo pedido): ${fmtQ(pg.anticipo)}* — por transferencia o depósito`,
-          `Resto al recibir: ${fmtQ(pg.alRecibir)} + envío`,
+          `Resto al recibir: ${fmtQ(pg.alRecibir)}`,
         ]
       : []),
     ``,

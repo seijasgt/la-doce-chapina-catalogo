@@ -26,3 +26,15 @@ body {
   outline: 3px solid #C9A227;
   outline-offset: 2px;
 }
+
+/* Tira de envío gratis en la portada */
+@keyframes tira {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-tira {
+  animation: tira 40s linear infinite;
+}
+.animate-tira:hover {
+  animation-play-state: paused;
+}
