@@ -7,6 +7,7 @@ import ProductRail from "@/components/landing/ProductRail";
 import CategorySlider from "@/components/landing/CategorySlider";
 import Footer from "@/components/Footer";
 import EnvioGratisTira from "@/components/landing/EnvioGratisTira";
+import Hero from "@/components/landing/Hero";
 
 // Portadas fijas de las colecciones (si falta una, se usa la foto de un producto)
 const COLLECTION_COVERS: Record<string, string> = {
@@ -33,7 +34,6 @@ export default async function Home() {
   const d = await getLandingData();
   const bajoPedido = SITE.bajoPedidoHref;
   const bajoPedidoExternal = isExternal(bajoPedido);
-  const hero = d.heroProducts;
 
   return (
     <main className="min-h-screen bg-crema">
@@ -41,82 +41,13 @@ export default async function Home() {
       <EnvioGratisTira />
 
       {/* ═══ HERO ═══ */}
-      <section className="relative overflow-hidden bg-azul-oscuro text-white">
-        {/* franjas diagonales sutiles, como de camisola */}
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(135deg, #fff 0 2px, transparent 2px 28px)",
-          }}
-        />
-        <div className="relative max-w-6xl mx-auto px-4 pt-12 pb-16 sm:pt-20 sm:pb-24 grid md:grid-cols-[1.1fr_1fr] gap-12 items-center">
-          <div>
-            <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-dorado font-bold">
-              <span className="w-6 h-px bg-dorado" /> Guatemala · Retro y actuales
-            </p>
-            <h1 className="mt-4 font-display uppercase leading-[0.92] text-5xl sm:text-6xl lg:text-7xl">
-              La camisa de
-              <br />
-              tu equipo,
-              <br />
-              <span className="text-dorado">lista para ti.</span>
-            </h1>
-            <p className="mt-6 text-white/75 text-base sm:text-lg max-w-md">
-              Camisas de fútbol retro y de temporada, en stock o bajo pedido, con
-              envío gratis a toda Guatemala.
-            </p>
-            <div className="mt-8 flex flex-col sm:flex-row gap-3">
-              <Link
-                href="/catalogo"
-                className="inline-flex justify-center items-center whitespace-nowrap rounded-full bg-dorado text-azul-oscuro px-6 py-3.5 text-sm font-bold uppercase tracking-[0.08em] hover:bg-white transition-colors"
-              >
-                Ver stock disponible
-              </Link>
-              <a
-                href={bajoPedido}
-                {...(bajoPedidoExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="inline-flex justify-center items-center whitespace-nowrap rounded-full border border-white/40 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.08em] hover:border-dorado hover:text-dorado transition-colors"
-              >
-                Ver catálogo bajo pedido
-              </a>
-            </div>
-
-            <SocialLinks className="mt-10" />
-          </div>
-
-          {/* collage de camisas reales del stock */}
-          <div className="relative h-[340px] sm:h-[440px] hidden sm:block">
-            {hero.length ? (
-              hero.map((p, i) => {
-                const pos = [
-                  "left-[18%] top-0 rotate-[-4deg] z-20 w-[62%]",
-                  "left-0 top-[34%] rotate-[-11deg] z-10 w-[48%]",
-                  "right-0 top-[40%] rotate-[8deg] z-30 w-[48%]",
-                ][i];
-                return (
-                  <Link
-                    key={p.id}
-                    href={`/catalogo?q=${encodeURIComponent(p.name)}`}
-                    className={`absolute ${pos} bg-white rounded-xl p-2 shadow-2xl hover:rotate-0 hover:z-40 transition-transform duration-300`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.image_url!} alt={p.name} className="w-full aspect-square object-cover rounded-lg" />
-                    <p className="text-azul-oscuro font-display text-sm mt-1.5 px-1 truncate">{p.name}</p>
-                  </Link>
-                );
-              })
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="w-48 h-48 rounded-full bg-dorado flex items-center justify-center font-display text-azul-oscuro text-8xl">
-                  12
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+      <Hero
+        products={d.heroProducts}
+        totalAvailable={d.totalAvailable}
+        modelsInStock={d.modelsInStock}
+        bajoPedidoHref={bajoPedido}
+        bajoPedidoExternal={bajoPedidoExternal}
+      />
 
       {/* ═══ DOS CAMINOS ═══ */}
       <section className="max-w-6xl mx-auto px-4 -mt-8 sm:-mt-10 relative z-10">

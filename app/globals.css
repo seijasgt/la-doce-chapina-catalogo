@@ -38,3 +38,57 @@ body {
 .animate-tira:hover {
   animation-play-state: paused;
 }
+
+/* ═══ Portada (hero) ═══ */
+
+/* Entrada: cada línea sube y aparece */
+@keyframes hero-entra {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-entra {
+  animation: hero-entra 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Camisas flotando suave (solo transform: no pesa en celular) */
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.animate-flotar { animation: flotar 6s ease-in-out infinite; }
+.animate-flotar-lento { animation: flotar 8s ease-in-out infinite; }
+
+/* "LISTA PARA TI." dorado con un destello que pasa */
+@keyframes brillo {
+  0% { background-position: 200% 0; }
+  60%, 100% { background-position: -100% 0; }
+}
+.text-brillo {
+  background: linear-gradient(100deg, #C9A227 0%, #C9A227 40%, #FFF1B8 50%, #C9A227 60%, #C9A227 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-entra 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 240ms both, brillo 5s ease-in-out 1.2s infinite;
+}
+
+/* Destello en el botón principal */
+.btn-brillo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: btn-brillo 4s ease-in-out 1.5s infinite;
+}
+@keyframes btn-brillo {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  35%, 100% { transform: translateX(220%) skewX(-20deg); }
+}
+
+/* El 12 gigante detrás de las camisas, solo contorno como dorsal */
+.dorsal-12 {
+  color: transparent;
+  -webkit-text-stroke: 2.5px rgba(201, 162, 39, 0.5);
+  letter-spacing: -0.04em;
+}
