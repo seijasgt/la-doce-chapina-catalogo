@@ -13,6 +13,7 @@ import {
   orderRef,
   orderWhatsAppLink,
   orderRow,
+  customOrderPayload,
   pagos,
   validateCustomer,
   type CustomerErrors,
@@ -118,10 +119,18 @@ export default function CheckoutPage() {
       localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ ...c, notes: "" }));
     } catch {}
     // Se guarda el pedido (con el correo) en Supabase. Si falla, el pedido igual sale por WhatsApp.
-    supabase
-      .from("web_orders")
-      .insert(orderRow(items, c, ref))
-      .then(() => {}, () => {});
+    // Lo de stock va a "Pedidos web" y lo bajo pedido a "Pedidos personalizados" (mismo número de pedido)
+    const stockRow = orderRow(items, c, ref);
+    if (stockRow)
+      supabase
+        .from("web_orders")
+        .insert(stockRow)
+        .then(() => {}, () => {});
+    const customPayload = customOrderPayload(items, c, ref, window.location.origin);
+    if (customPayload)
+      supabase
+        .rpc("crear_pedido_personalizado_web", { p: customPayload })
+        .then(() => {}, () => {});
     supabase
       .from("catalog_leads")
       .insert(items.filter((i) => i.kind !== "pedido").map((i) => ({ product_id: i.productId, size: i.size, type: "pedido" })))
