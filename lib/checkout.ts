@@ -144,11 +144,9 @@ export function buildOrderMessage(items: CartItem[], c: CustomerInfo, ref: strin
   return lines.join("\n");
 }
 
-/** Fila para la tabla web_orders de Supabase (ver supabase/migration_pedidos.sql) */
-export function orderRow(items: CartItem[], c: CustomerInfo, ref: string) {
-  const { units, subtotal } = cartTotals(items);
+/** Datos del cliente que se guardan igual en web_orders y en custom_orders */
+function customerFields(c: CustomerInfo) {
   return {
-    order_ref: ref,
     customer_name: c.name.trim(),
     phone: phoneDigits(c.phone),
     email: c.email.trim().toLowerCase(),
@@ -158,17 +156,60 @@ export function orderRow(items: CartItem[], c: CustomerInfo, ref: string) {
     address_reference: c.reference.trim() || null,
     payment_method: c.payment,
     notes: c.notes.trim() || null,
-    items: items.map((i) => ({
+  };
+}
+
+/**
+ * Fila para la tabla web_orders (Pedidos web en RetroKits): SOLO lo que está en stock.
+ * Devuelve null si el carrito no trae nada en stock.
+ */
+export function orderRow(items: CartItem[], c: CustomerInfo, ref: string) {
+  const stock = items.filter((i) => i.kind !== "pedido");
+  if (!stock.length) return null;
+  const { units, subtotal } = cartTotals(stock);
+  return {
+    order_ref: ref,
+    ...customerFields(c),
+    items: stock.map((i) => ({
       product_id: i.productId,
       name: i.name,
       sku: i.sku,
       size: i.size,
       qty: i.qty,
       price: i.price,
-      ...(i.kind === "pedido" ? { tipo: "bajo_pedido", personalizacion: i.custom ?? null } : {}),
     })),
     units,
     subtotal,
+  };
+}
+
+/** Foto grande a partir de la miniatura (…/01_mini.jpg → …/01.jpg) */
+const fotoGrande = (url: string | null) => (url ? url.replace(/_mini(\.\w+)$/, "$1") : "");
+
+/**
+ * Pedido para "Pedidos personalizados" en RetroKits: SOLO lo bajo pedido.
+ * Se guarda con la función crear_pedido_personalizado_web (ver
+ * supabase/migration_pedidos_personalizados_web.sql). Devuelve null si no hay nada bajo pedido.
+ */
+export function customOrderPayload(items: CartItem[], c: CustomerInfo, ref: string, origin: string) {
+  const pedido = items.filter((i) => i.kind === "pedido");
+  if (!pedido.length) return null;
+  return {
+    order_ref: ref,
+    ...customerFields(c),
+    items: pedido.map((i) => ({
+      model: i.name,
+      size: i.size,
+      qty: i.qty,
+      manga_larga: !!i.custom?.mangaLarga,
+      player_name: i.custom?.dorsalName?.trim().toUpperCase() ?? "",
+      player_number: i.custom?.dorsalNumber?.trim() ?? "",
+      patches: (i.custom?.patches ?? []).join(", "),
+      price: i.price,
+      photo_url: fotoGrande(i.image),
+      link: i.href ? origin + i.href : "",
+      product_id: i.productId,
+    })),
   };
 }
 
